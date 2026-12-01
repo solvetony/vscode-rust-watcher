@@ -13,8 +13,7 @@ function baseline () {
     const original = path.join(pkg, '.rust-watcher-original-index.cjs')
     const file = fs.existsSync(original) ? original : path.join(pkg, 'index.js')
     try {
-      if (fileHash(path.join(candidate.server, 'out/vs/platform/files/node/watcher/watcherMain.js')) !== profile.bundleSha256) continue
-      if (fileHash(file) === profile.entrySha256) return { ...candidate, pkg, file, implementation: require(file), node: path.join(candidate.server, 'node') }
+      if (fs.existsSync(path.join(candidate.server, 'out/vs/platform/files/node/watcher/watcherMain.js')) && fileHash(file) === profile.entrySha256) return { ...candidate, pkg, file, implementation: require(file), node: path.join(candidate.server, 'node') }
     } catch {}
   }
   return null

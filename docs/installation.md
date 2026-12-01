@@ -86,7 +86,7 @@ Omit `--enable-auto` for a manual-only installation. That smaller option needs n
 
 Default state is `/workspaces/mounted/.vscode-rust-watcher`, outside the projects tree. `RUST_WATCHER_STATE=/absolute/private/directory` selects another location. Use the same setting for the CLI and hook, and keep it outside monitored roots. The shim embeds the chosen state path. State directories must belong to the running user and exclude group/other permissions.
 
-The installer validates exact Parcel package, wrapper, entry and VS Code watcher-bundle fingerprints. It stages a self-contained immutable-by-convention release with checksums, backs up the stock entry both beside the package and outside the server, records a prepared manifest, and atomically installs an explicit-export loader shim. Original native binaries and package metadata remain untouched. It never installs npm packages in VS Code's node_modules.
+The installer validates exact Parcel package, wrapper and entry fingerprints, then qualifies unseen VS Code watcher bundles in a temporary fixture. It stages a self-contained immutable-by-convention release with checksums, backs up the stock entry both beside the package and outside the server, records a prepared manifest, and atomically installs an explicit-export loader shim. Original native binaries and package metadata remain untouched. It never installs npm packages in VS Code's node_modules.
 
 The selected server's own Node runs create/update/rename/delete and snapshot smoke tests, CJS package-root loading, default/named ESM imports and policy-compatible temporary fixtures. Known machine/workspace watcher exclusions are compiled before patching; unsupported patterns stop installation. Dynamically introduced extension patterns are validated on each new request. Configured missing/invalid files are errors, not unrestricted defaults.
 
@@ -108,7 +108,7 @@ Rebuild the container after changing its Dockerfile/devcontainer.json. On attach
 
 Post-attach can run after the stock watcher has loaded. A successful reapply therefore still reports reload/reconnect required. Run `status --live` after reconnecting.
 
-For a manual reapply, rediscover, set `SERVER` to the current relevant installation, then repeat `install` and `verify` above. A new watcher-bundle fingerprint is refused until its call sites, API and differential tests have been audited and its compatibility profile intentionally updated. Do not replace hashes merely to bypass the check.
+For a manual reapply, rediscover, set `SERVER` to the current relevant installation, then repeat `install` and `verify` above. A new watcher bundle must pass the isolated service test before installation. A failed check leaves stock active and reports the reason.
 
 On failure the hook retains/restores stock where a verified known patch can be restored and leaves the container running. It does not touch services or databases. A successful `restore --all --disable-auto` removes the opt-in marker under the installer lock, so later hooks cannot reinstall it.
 

@@ -67,7 +67,7 @@ Replace/remove any older `RUST_WATCHER_CONFIG` override pointing into the source
 
 Rebuild the container. No separate initial `watcherctl install` or mounted source folder is required for this workflow.
 
-`NODE_OPTIONS` loads the startup integration before a recognized VS Code Server `server-main.js` or fileWatcher bootstrap loads Parcel. It identifies that server from its own executable, validates the package/bundle fingerprints and runs the existing reversible installer. It does not search for or arbitrarily patch the first of several installations. Nested verification processes and unrelated Node applications do not activate it. Supported startup activation therefore precedes the first Parcel import.
+`NODE_OPTIONS` loads the startup integration before a recognized VS Code Server `server-main.js` or fileWatcher bootstrap loads Parcel. It identifies that server from its own executable, validates the Parcel fingerprints and qualifies the watcher bundle and runs the existing reversible installer. It does not search for or arbitrarily patch the first of several installations. Nested verification processes and unrelated Node applications do not activate it. Supported startup activation therefore precedes the first Parcel import.
 
 The image's first activation creates the persistent opt-in marker unless a previous rollback disabled auto activation. The attach hook provides a second opportunity to validate/reapply the image package, without building or downloading anything. If the launcher removed `NODE_OPTIONS`, startup preloading cannot run; the attach hook can install on disk but will then report reload/reconnect required. There is no automatic reload loop. Unsupported VS Code updates remain stock with a warning.
 

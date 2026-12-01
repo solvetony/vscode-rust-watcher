@@ -1,7 +1,7 @@
 {
   "archive": "vscode-rust-watcher-image.tar.gz",
-  "sha256": "187d65d1d972deab307625d1db8811a39c7eb4463afcb26d135463f5ac7ef456",
-  "bytes": 1101665,
+  "sha256": "0ae463aeca8251c9906eb04b7fc3d07b225aba7167d98023e555ac6eb3a65265",
+  "bytes": 1103016,
   "platform": "linux-x64-glibc",
   "glibc": "2.41",
   "testedSourceFreeInstall": true,

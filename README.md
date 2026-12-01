@@ -11,7 +11,7 @@ Both stock Parcel and this backend use Linux **inotify**. This replaces the nati
 - Root restrictions and directory exclusions apply **before traversal**, so ignored trees are skipped rather than scanned and filtered afterward.
 - Snapshots, overflow recovery, activation checks and rollback are included.
 
-This is experimental, not a promise of lower CPU or memory use on every project. Large trees still need an initial scan and metadata storage. Other `fs.watch` calls and separate extension watchers are unchanged. Only [validated VS Code builds](config/compatibility.json) are patched; unsupported updates stay stock.
+This is experimental, not a promise of lower CPU or memory use on every project. Large trees still need an initial scan and metadata storage. Other `fs.watch` calls and separate extension watchers are unchanged. Only [qualified VS Code builds](docs/compatibility.md) are patched; unsupported updates stay stock.
 
 ## Build
 

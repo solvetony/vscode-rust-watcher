@@ -40,7 +40,8 @@ test('fake server install, named exports, idempotence, verify and persistent rol
   assert.match(result.message, /Reload Window/)
   assert.notEqual(installer.fileHash(f.entry), profile.entrySha256)
   assert.equal(installer.fileHash(path.join(f.pkg, 'build/Release/watcher.node')), binary)
-  assert.equal(installer.install(f.server, f.config, true).build, result.build)
+  assert.ok(['passed', 'cached'].includes(result.qualification))
+  assert.equal(installer.install(f.server, f.config, true).qualification, 'cached')
   assert.match(installer.verify(f.server).smoke, /PASS/)
   assert.equal(installer.status(f.server, true)[0].disk, 'replacement installed on disk')
   assert(fs.existsSync(path.join(state, 'auto.json')))
@@ -48,11 +49,36 @@ test('fake server install, named exports, idempotence, verify and persistent rol
   assert.equal(installer.fileHash(f.entry), profile.entrySha256)
   fs.copyFileSync(path.join(baseline.pkg, 'package.json'), path.join(f.pkg, 'package.json'))
   fs.appendFileSync(path.join(f.server, 'out/vs/platform/files/node/watcher/watcherMain.js'), '\n// unreviewed server update\n')
-  assert.throws(() => installer.install(f.server, f.config), /bundle fingerprint/)
+  assert.equal(installer.install(f.server, f.config).qualification, 'passed')
+  installer.restore(true)
+  fs.appendFileSync(f.entry, '\n// unknown after cached pass\n')
+  assert.throws(() => installer.install(f.server, f.config), /unknown entry-point/)
+  fs.copyFileSync(baseline.file, f.entry)
   assert.equal(installer.fileHash(f.entry), profile.entrySha256)
   assert(!fs.existsSync(path.join(state, 'auto.json')))
   assert.match(installer.install(f.server, f.config, false, true).message, /marker absent/)
   assert.equal(installer.fileHash(f.entry), profile.entrySha256)
+})
+
+test('qualification failures leave the original entry and cache untouched', { skip: !baseline }, async t => {
+  const f = await fake(t)
+  const bundle = path.join(f.server, 'out/vs/platform/files/node/watcher/watcherMain.js')
+  const source = fs.readFileSync(bundle, 'utf8')
+  const cache = path.join(state, 'qualifications')
+  const previous = fs.existsSync(cache) ? fs.readdirSync(cache).sort() : []
+  const cases = [
+    [source.replace(/from"@parcel\/watcher"/, 'from"@parcel/other"'), /expected default import/],
+    [source.replace('.getEventsSince(', '.unsupportedSnapshot('), /event delivery|unsupportedSnapshot/],
+    [source + '\nawait new Promise(() => setInterval(() => {}, 1000));\n', /timed out after 20 seconds/]
+  ]
+  for (const [candidate, reason] of cases) {
+    assert.notEqual(candidate, source)
+    fs.writeFileSync(bundle, candidate)
+    assert.throws(() => installer.install(f.server, f.config), reason)
+    assert.equal(installer.fileHash(f.entry), profile.entrySha256)
+    assert.deepEqual(fs.readdirSync(cache).sort(), previous)
+    assert(!fs.existsSync(path.join(f.pkg, '.rust-watcher-original-index.cjs')))
+  }
 })
 
 test('unknown modifications and changed upstream versions are refused', { skip: !baseline }, async t => {
@@ -350,7 +376,8 @@ test('image preload activates before the first ESM import and respects persisten
   execFileSync('tar', ['-xzf', archive, '-C', image])
   assert.deepEqual(run(), { rust: false, api: 'function' })
   fs.rmSync(path.join(isolated, 'auto-disabled.json'))
-  fs.appendFileSync(path.join(f.server, 'out/vs/platform/files/node/watcher/watcherMain.js'), '\n// unsupported update\n')
+  const bundle = path.join(f.server, 'out/vs/platform/files/node/watcher/watcherMain.js')
+  fs.writeFileSync(bundle, fs.readFileSync(bundle, 'utf8').replace('from"@parcel/watcher"', 'from"@parcel/other"'))
   assert.deepEqual(run(), { rust: false, api: 'function' })
   assert.equal(installer.fileHash(f.entry), profile.entrySha256)
 })
